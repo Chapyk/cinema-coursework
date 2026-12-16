@@ -1,0 +1,1 @@
+create database cinema_migration_test;
