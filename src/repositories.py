@@ -129,3 +129,35 @@ def update_order_status(orderid, status, paymentmethod):
             "orderid": order.orderid,
             "status": order.status
         }
+
+
+def delete_order(orderid):
+    with Session.begin() as session:
+
+        order = session.execute(
+            select(Order)
+            .where(Order.orderid == orderid)
+            .with_for_update()
+        ).scalar_one_or_none()
+
+        if order is None:
+            raise ValueError("Замовлення не знайдено")
+
+        if order.status != "cancelled":
+            raise ValueError("Видаляти можна лише скасовані замовлення")
+
+        payment = session.execute(
+            select(Payment.paymentid)
+            .where(Payment.orderid == orderid)
+            .limit(1)
+        ).scalar_one_or_none()
+
+        if payment is not None:
+            raise ValueError("Замовлення має пов'язані платежі")
+
+        session.delete(order)
+
+        return {
+            "orderid": orderid,
+            "deleted": True
+        }

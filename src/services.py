@@ -1,4 +1,4 @@
-from src.repositories import create_order, update_order_status
+from src.repositories import create_order, update_order_status, delete_order
 
 
 def book_tickets(clientid, screeningid, seatids):
@@ -38,3 +38,11 @@ def change_order_status(orderid, status, paymentmethod="Cash"):
             raise ValueError("Некоректний спосіб оплати")
 
     return update_order_status(orderid, status, paymentmethod)
+
+
+def remove_order(orderid):
+
+    if type(orderid) is not int or orderid <= 0:
+        raise ValueError("Некоректний ID замовлення")
+
+    return delete_order(orderid)
