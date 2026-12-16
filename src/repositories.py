@@ -1,5 +1,4 @@
-
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
 
 from src.database import Session
@@ -208,6 +207,36 @@ def get_screenings(movieid, limit, offset):
                 "movie": row.title,
                 "hallid": row.hallid,
                 "showtime": row.showtime
+            }
+            for row in rows
+        ]
+
+
+def get_sales_report(min_revenue):
+    with Session() as session:
+
+        rows = session.execute(
+            select(
+                Movie.movieid,
+                Movie.title,
+                func.count(Ticket.ticketid).label("tickets_sold"),
+                func.sum(Ticket.price).label("revenue")
+            )
+            .join(Screening, Movie.movieid == Screening.movieid)
+            .join(Ticket, Screening.screeningid == Ticket.screeningid)
+            .join(Order, Ticket.orderid == Order.orderid)
+            .where(Order.status == "paid")
+            .group_by(Movie.movieid, Movie.title)
+            .having(func.sum(Ticket.price) >= min_revenue)
+            .order_by(func.sum(Ticket.price).desc(), Movie.movieid)
+        ).all()
+
+        return [
+            {
+                "movieid": row.movieid,
+                "title": row.title,
+                "tickets_sold": row.tickets_sold,
+                "revenue": row.revenue
             }
             for row in rows
         ]

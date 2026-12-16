@@ -3,7 +3,8 @@ from src.repositories import (
     update_order_status,
     delete_order,
     search_movies,
-    get_screenings
+    get_screenings,
+    get_sales_report
 )
 
 def book_tickets(clientid, screeningid, seatids):
@@ -80,3 +81,14 @@ def list_screenings(movieid, limit=10, offset=0):
     validate_pagination(limit, offset)
 
     return get_screenings(movieid, limit, offset)
+
+
+def sales_report(min_revenue=0):
+
+    if type(min_revenue) not in (int, float):
+        raise ValueError("Некоректна сума доходу")
+
+    if not 0 <= min_revenue < float("inf"):
+        raise ValueError("Некоректна сума доходу")
+
+    return get_sales_report(min_revenue)
