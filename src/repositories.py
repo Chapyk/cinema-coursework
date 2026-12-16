@@ -161,3 +161,53 @@ def delete_order(orderid):
             "orderid": orderid,
             "deleted": True
         }
+
+
+def search_movies(title, limit, offset):
+    with Session() as session:
+
+        movies = session.execute(
+            select(Movie)
+            .where(Movie.title.ilike(f"%{title}%"))
+            .order_by(Movie.baseprice, Movie.movieid)
+            .limit(limit)
+            .offset(offset)
+        ).scalars().all()
+
+        return [
+            {
+                "movieid": movie.movieid,
+                "title": movie.title,
+                "releaseyear": movie.releaseyear,
+                "baseprice": movie.baseprice
+            }
+            for movie in movies
+        ]
+
+
+def get_screenings(movieid, limit, offset):
+    with Session() as session:
+
+        rows = session.execute(
+            select(
+                Screening.screeningid,
+                Movie.title,
+                Screening.hallid,
+                Screening.showtime
+            )
+            .join(Movie, Screening.movieid == Movie.movieid)
+            .where(Screening.movieid == movieid)
+            .order_by(Screening.showtime, Screening.screeningid)
+            .limit(limit)
+            .offset(offset)
+        ).all()
+
+        return [
+            {
+                "screeningid": row.screeningid,
+                "movie": row.title,
+                "hallid": row.hallid,
+                "showtime": row.showtime
+            }
+            for row in rows
+        ]

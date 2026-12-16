@@ -1,5 +1,10 @@
-from src.repositories import create_order, update_order_status, delete_order
-
+from src.repositories import (
+    create_order,
+    update_order_status,
+    delete_order,
+    search_movies,
+    get_screenings
+)
 
 def book_tickets(clientid, screeningid, seatids):
 
@@ -46,3 +51,32 @@ def remove_order(orderid):
         raise ValueError("Некоректний ID замовлення")
 
     return delete_order(orderid)
+
+
+def validate_pagination(limit, offset):
+
+    if type(limit) is not int or limit <= 0:
+        raise ValueError("Некоректний limit")
+
+    if type(offset) is not int or offset < 0:
+        raise ValueError("Некоректний offset")
+
+
+def find_movies(title="", limit=10, offset=0):
+
+    if not isinstance(title, str):
+        raise ValueError("Некоректна назва фільму")
+
+    validate_pagination(limit, offset)
+
+    return search_movies(title.strip(), limit, offset)
+
+
+def list_screenings(movieid, limit=10, offset=0):
+
+    if type(movieid) is not int or movieid <= 0:
+        raise ValueError("Некоректний ID фільму")
+
+    validate_pagination(limit, offset)
+
+    return get_screenings(movieid, limit, offset)
